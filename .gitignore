@@ -18,7 +18,8 @@ dist-ssr
 .env.local.generated
 .env.vm.generated
 docker-data/
-Banco de dados/
+Banco de dados/*
+!Banco de dados/db_cluster-11-02-2026@14-28-52.backup (1).gz
 tmp-external-embed-check*
 docker/proxy/certs/generated/
 

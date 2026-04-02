@@ -86,6 +86,36 @@ If `3000` or `3080` are already in use, change `HTTPS_PORT`, `HTTP_PORT`, or `CO
 
 For controlled environments using IP-only access, `start-local.ps1` and `start-vm.sh` already prepare HTTPS by IP with generated certificates. For public internet browsers outside your controlled machines, the viewing clients must trust the generated root CA, or you must switch to a publicly trusted certificate strategy.
 
+## Render
+
+Deploying only the web service to Render does not copy your local PostgreSQL data. In this project, the app reads `DATABASE_URL`, login queries `public.usuarios`, and uploaded assets live on the filesystem, so a successful container deploy alone is not enough for your local users/data to appear in production.
+
+Recommended Render flow:
+
+1. Create a Render Postgres database and connect the web service to it.
+   You can do this manually in the dashboard, or use the included [`render.yaml`](./render.yaml) as a Blueprint so Render provisions both the web service and the database together.
+2. Deploy with the included Docker image and Blueprint configuration.
+   The runtime image now contains the dump from `Banco de dados/` and can restore it automatically on the first boot when `AUTO_RESTORE_DATABASE_DUMP=true` and the target database is empty.
+3. Set the public URLs on the web service:
+   - `PUBLIC_APP_URL=https://<your-render-host-or-domain>`
+   - `PUBLIC_EMBED_URL=https://<your-render-host-or-domain>`
+   - `VITE_PUBLIC_APP_URL=https://<your-render-host-or-domain>`
+4. If you ever need to restore the dump manually into a fresh Render database, use the Render **External Database URL** on your own machine:
+
+```sh
+DATABASE_URL="postgresql://..." bash ./docker/restore-external-db.sh
+```
+
+The script restores `Banco de dados/db_cluster-11-02-2026@14-28-52.backup (1).gz` into the target database and then verifies that `public.usuarios`, `public.chatbots`, and `public.save_chatbot` exist.
+
+Important Render notes:
+
+- Free web services use an ephemeral filesystem, so local files do not survive redeploys, restarts, or spin-downs.
+- Free web services cannot attach persistent disks.
+- Free and paid services can persist relational data in Render Postgres.
+
+That means your PostgreSQL data must live in Render Postgres, and any local uploaded files under `docker-data/storage` are separate from the database. If your chatbots depend on those files, you need an additional storage migration strategy for production.
+
 **Edit a file directly in GitHub**
 
 - Navigate to the desired file(s).

@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: botleva2
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: botleva2-db
+          property: connectionString
+      - key: STORAGE_ROOT
+        value: /app/data/storage
+      - key: UPLOADS_ROOT
+        value: /app/data/uploads
+      - key: AUTO_RESTORE_DATABASE_DUMP
+        value: "true"
+      - key: VITE_API_BASE_URL
+        value: /api
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: PUBLIC_EMBED_URL
+        sync: false
+      - key: VITE_PUBLIC_APP_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: LEGACY_SUPABASE_URL
+        value: https://fcihtnwznstlywynkycx.supabase.co
+      - key: AUTO_MIGRATE_LEGACY_ASSETS
+        value: "true"
+
+databases:
+  - name: botleva2-db
+    plan: free
+    databaseName: botleva2
+    user: botleva2

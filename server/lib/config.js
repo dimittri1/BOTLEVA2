@@ -5,6 +5,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const serverRoot = path.resolve(__dirname, "..");
 const projectRoot = path.resolve(serverRoot, "..");
 
+function getDefaultDataPath(directoryName) {
+  if (projectRoot === "/app") {
+    return path.join("/app", "data", directoryName);
+  }
+
+  return path.join(projectRoot, "docker-data", directoryName);
+}
+
 function readEnvValue(...keys) {
   for (const key of keys) {
     const rawValue = process.env[key];
@@ -35,8 +43,8 @@ export const config = {
   legacySupabaseUrl:
     (process.env.LEGACY_SUPABASE_URL ||
       "https://fcihtnwznstlywynkycx.supabase.co").replace(/\/+$/, ""),
-  storageRoot: process.env.STORAGE_ROOT || path.join(projectRoot, "docker-data", "storage"),
-  uploadsRoot: process.env.UPLOADS_ROOT || path.join(projectRoot, "docker-data", "uploads"),
+  storageRoot: process.env.STORAGE_ROOT || getDefaultDataPath("storage"),
+  uploadsRoot: process.env.UPLOADS_ROOT || getDefaultDataPath("uploads"),
   publicDir: path.join(projectRoot, "public"),
   distDir: path.join(projectRoot, "dist"),
   projectRoot,

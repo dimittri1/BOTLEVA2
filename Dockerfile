@@ -24,15 +24,21 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
+RUN apk add --no-cache postgresql-client
+
 COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/public ./public
 COPY --from=build /app/server ./server
+COPY ["Banco de dados", "./Banco de dados"]
+COPY docker/render-entrypoint.sh ./docker/render-entrypoint.sh
 
 RUN mkdir -p /app/data/storage /app/data/uploads
+RUN chmod +x /app/docker/render-entrypoint.sh
 
 EXPOSE 3000
 
+ENTRYPOINT ["/app/docker/render-entrypoint.sh"]
 CMD ["node", "server/index.js"]
