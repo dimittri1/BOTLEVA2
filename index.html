@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BotLeva - Plataforma de Chatbots Inteligentes</title>
+    <meta name="description" content="BotLeva - Plataforma completa de gestão e uso de chatbots inteligentes" />
+    <meta name="author" content="Lovable" />
+
+    <meta property="og:title" content="botleva-hub" />
+    <meta property="og:description" content="Lovable Generated Project" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lovable_dev" />
+    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <!-- Prevenir tela branca em iframes - estilos aplicados antes do JS carregar -->
+    <script>
+      (function () {
+        function isInIframe() {
+          try {
+            return window.self !== window.top;
+          } catch (e) {
+            // Se não conseguimos acessar window.top (cross-origin), assumimos que é iframe
+            return true;
+          }
+        }
+
+        var path = window.location.pathname || '';
+        var isEmbedRoute = /^\/embed\//.test(path);
+        var shouldForceTransparent = isInIframe() || isEmbedRoute;
+
+        if (!shouldForceTransparent) return;
+
+        // 1) Define transparência no HTML imediatamente (antes do CSS/React)
+        document.documentElement.style.background = 'transparent';
+        document.documentElement.style.backgroundColor = 'transparent';
+
+        // 2) Injeta CSS mínimo para impedir qualquer paint branco inicial
+        var style = document.createElement('style');
+        style.id = 'pre-iframe-transparent';
+        style.textContent = 'html,body,#root{background:transparent!important;background-color:transparent!important;margin:0!important;padding:0!important;}';
+        document.head.appendChild(style);
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

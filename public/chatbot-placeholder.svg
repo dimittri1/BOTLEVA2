@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Chatbot placeholder">
+  <rect width="128" height="128" rx="28" fill="#e8f5ec"/>
+  <rect x="28" y="24" width="72" height="58" rx="18" fill="#3cb351"/>
+  <circle cx="52" cy="53" r="7" fill="#ffffff"/>
+  <circle cx="76" cy="53" r="7" fill="#ffffff"/>
+  <path d="M46 72c6 5 30 5 36 0" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="6"/>
+  <rect x="56" y="10" width="16" height="18" rx="8" fill="#3cb351"/>
+  <rect x="38" y="90" width="52" height="12" rx="6" fill="#3cb351"/>
+  <rect x="24" y="102" width="18" height="10" rx="5" fill="#3cb351"/>
+  <rect x="86" y="102" width="18" height="10" rx="5" fill="#3cb351"/>
+</svg>

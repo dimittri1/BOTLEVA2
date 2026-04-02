@@ -1,0 +1,134 @@
+name: ${COMPOSE_PROJECT_NAME:-botleva}
+
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-botleva_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-botleva_local_123}
+    expose:
+      - "5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-botleva_admin} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  restore:
+    image: postgres:15
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-botleva_admin}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-botleva_local_123}
+      PGDATABASE: postgres
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+      LEGACY_SUPABASE_URL: ${LEGACY_SUPABASE_URL:-https://fcihtnwznstlywynkycx.supabase.co}
+    volumes:
+      - ./:/workspace
+      - app-data:/workspace/docker-data
+    working_dir: /workspace
+    command: ["bash", "/workspace/docker/restore-db.sh"]
+    restart: "no"
+    networks:
+      - backend
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_PUBLIC_APP_URL: ${VITE_PUBLIC_APP_URL:-}
+    depends_on:
+      restore:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: ${HOST:-0.0.0.0}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-botleva_admin}:${POSTGRES_PASSWORD:-botleva_local_123}@db:5432/postgres
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+      PUBLIC_EMBED_URL: ${PUBLIC_EMBED_URL:-}
+      STORAGE_ROOT: /app/data/storage
+      UPLOADS_ROOT: /app/data/uploads
+      LEGACY_SUPABASE_URL: ${LEGACY_SUPABASE_URL:-https://fcihtnwznstlywynkycx.supabase.co}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash-lite}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      NVIDIA: ${NVIDIA:-}
+      NVIDIA_MODEL: ${NVIDIA_MODEL:-meta/llama-3.1-8b-instruct}
+      AUTO_MIGRATE_LEGACY_ASSETS: ${AUTO_MIGRATE_LEGACY_ASSETS:-true}
+    expose:
+      - "3000"
+    volumes:
+      - app-data:/app/data
+    networks:
+      - backend
+      - frontend
+
+  proxy:
+    image: caddy:2.10
+    depends_on:
+      app:
+        condition: service_started
+    restart: unless-stopped
+    environment:
+      PROXY_TLS_MODE: ${PROXY_TLS_MODE:-internal}
+      PROXY_SERVER_NAMES: ${PROXY_SERVER_NAMES:-localhost,127.0.0.1}
+      PROXY_UPSTREAM: ${PROXY_UPSTREAM:-app:3000}
+      PROXY_ADMIN_EMAIL: ${PROXY_ADMIN_EMAIL:-}
+      PROXY_HTTPS_EXTERNAL_PORT: ${HTTPS_PORT:-3000}
+      PROXY_HTTP_EXTERNAL_PORT: ${HTTP_PORT:-3080}
+      TLS_CERT_FILE: ${TLS_CERT_FILE:-}
+      TLS_KEY_FILE: ${TLS_KEY_FILE:-}
+    command: ["/bin/sh", "/proxy/start-caddy.sh"]
+    expose:
+      - "443"
+      - "80"
+    volumes:
+      - ./docker/proxy:/proxy:ro
+      - ./docker-data/caddy:/data
+      - ./docker-data/caddy-config:/config
+      - ./docker/proxy/certs:/certs:ro
+    networks:
+      - frontend
+
+  edge:
+    image: haproxy:3.1-alpine
+    depends_on:
+      proxy:
+        condition: service_started
+    restart: unless-stopped
+    environment:
+      EDGE_TLS_UPSTREAM: ${EDGE_TLS_UPSTREAM:-proxy:443}
+      EDGE_HTTP_UPSTREAM: ${EDGE_HTTP_UPSTREAM:-proxy:80}
+    command: ["/bin/sh", "/edge/start-haproxy.sh"]
+    ports:
+      - "0.0.0.0:${HTTPS_PORT:-3000}:443"
+      - "0.0.0.0:${HTTP_PORT:-3080}:80"
+    volumes:
+      - ./docker/edge:/edge:ro
+    networks:
+      - frontend
+
+volumes:
+  postgres-data:
+  app-data:
+
+networks:
+  backend:
+    name: ${COMPOSE_PROJECT_NAME:-botleva}_backend
+    internal: true
+  frontend:
+    name: ${COMPOSE_PROJECT_NAME:-botleva}_frontend

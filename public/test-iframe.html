@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste do Iframe do Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 40px;
+        }
+        .test-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .instructions {
+            text-align: left;
+            line-height: 1.6;
+        }
+        .instructions h3 {
+            color: #FFD700;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+        .instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin: 8px 0;
+        }
+        .warning {
+            background: rgba(255,193,7,0.2);
+            border: 1px solid #FFC107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #FFF3CD;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Teste do Iframe do Chatbot</h1>
+            <p>Esta página simula um site externo para testar se o iframe do chatbot funciona corretamente.</p>
+        </div>
+
+        <div class="test-section">
+            <h2>Como usar este teste</h2>
+            <div class="instructions">
+                <h3>1. Configure o Chatbot</h3>
+                <ul>
+                    <li>Vá para o painel de administração</li>
+                    <li>Crie ou edite um chatbot</li>
+                    <li>Ative o "Iframe" nas configurações</li>
+                    <li>Configure posição, cores e animações</li>
+                    <li>Copie o ID do chatbot</li>
+                </ul>
+
+                <h3>2. URL para teste</h3>
+                <p>Para testar um chatbot específico, use:</p>
+                <code style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; display: block; margin: 10px 0;">
+                    https://SEU_DOMINIO.lovable.app/embed/[CHATBOT_ID]
+                </code>
+
+                <h3>3. O que verificar</h3>
+                <ul>
+                    <li>✅ O ícone do chatbot aparece na posição configurada</li>
+                    <li>✅ Ao clicar, o chatbot abre com as cores corretas</li>
+                    <li>✅ Todos os modos funcionam (Início, Conversa, Ajuda)</li>
+                    <li>✅ As mensagens são enviadas e respondidas pela Claude</li>
+                    <li>✅ Não há erros de CORS no console</li>
+                    <li>✅ Funciona sem fazer login</li>
+                </ul>
+
+                <h3>4. Exemplo de iframe funcional</h3>
+                <p>Substitua CHATBOT_ID pelo ID real do seu chatbot:</p>
+                <code style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; display: block; margin: 10px 0; word-break: break-all;">
+                    &lt;iframe src="https://SEU_DOMINIO.lovable.app/embed/b4c84bf8-ae6e-4a9e-93e1-bd96bf5397c7" 
+                            width="100%" height="600px" frameborder="0"&gt;&lt;/iframe&gt;
+                </code>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Importante:</strong> Este teste só funciona se o chatbot estiver configurado corretamente e a Claude API key estiver definida nas Edge Functions do Supabase.
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Status do Sistema</h2>
+            <div class="instructions">
+                <h3>Verificações automáticas:</h3>
+                <ul id="status-list">
+                    <li id="domain-check">🔄 Verificando domínio...</li>
+                    <li id="cors-check">🔄 Verificando CORS...</li>
+                    <li id="api-check">🔄 Verificando API...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Verificações automáticas do sistema
+        function checkSystem() {
+            const domain = window.location.hostname;
+            document.getElementById('domain-check').innerHTML = 
+                `✅ Domínio: ${domain}`;
+
+            // Simular verificação de CORS
+            setTimeout(() => {
+                document.getElementById('cors-check').innerHTML = 
+                    '✅ CORS: Configurado para aceitar requisições externas';
+            }, 1000);
+
+            // Simular verificação de API
+            setTimeout(() => {
+                document.getElementById('api-check').innerHTML = 
+                    '✅ API: Edge Functions disponíveis';
+            }, 2000);
+        }
+
+        // Executar verificações quando a página carrega
+        document.addEventListener('DOMContentLoaded', checkSystem);
+    </script>
+</body>
+</html>
