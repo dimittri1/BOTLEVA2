@@ -46,7 +46,7 @@ restore_database_if_needed() {
   fi
 
   echo "Banco vazio; restaurando dump inicial..."
-  gunzip -c "$DUMP_FILE" | psql -v ON_ERROR_STOP=0 "$DATABASE_URL" >"$RESTORE_LOG" 2>&1
+  gunzip -c "$DUMP_FILE" | psql -v ON_ERROR_STOP=1 "$DATABASE_URL" >"$RESTORE_LOG" 2>&1
 
   echo "Validando objetos críticos do restore..."
   psql -v ON_ERROR_STOP=1 "$DATABASE_URL" <<'SQL'

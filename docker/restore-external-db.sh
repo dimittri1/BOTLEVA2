@@ -36,7 +36,7 @@ if psql "$TARGET_DATABASE_URL" -tAc "select to_regclass('public.usuarios') is no
 fi
 
 echo "Restaurando dump em $RESTORE_LOG..."
-gunzip -c "$DUMP_FILE" | psql -v ON_ERROR_STOP=0 "$TARGET_DATABASE_URL" >"$RESTORE_LOG" 2>&1
+gunzip -c "$DUMP_FILE" | psql -v ON_ERROR_STOP=1 "$TARGET_DATABASE_URL" >"$RESTORE_LOG" 2>&1
 
 echo "Verificando objetos críticos..."
 psql -v ON_ERROR_STOP=1 "$TARGET_DATABASE_URL" <<'SQL'

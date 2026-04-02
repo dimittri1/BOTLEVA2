@@ -56,19 +56,34 @@ async function databaseHasCriticalTables() {
 async function runRestoreWithPsql() {
   await fs.mkdir(path.dirname(config.restoreLog), { recursive: true });
 
-  const shellScript = `gunzip -c "$DUMP_FILE" | psql -v ON_ERROR_STOP=0 "$DATABASE_URL" >"$RESTORE_LOG" 2>&1`;
-  await execFileAsync(
-    "/bin/sh",
-    ["-lc", shellScript],
-    {
-      env: {
-        ...process.env,
-        DATABASE_URL: config.databaseUrl,
-        DUMP_FILE: config.dumpFile,
-        RESTORE_LOG: config.restoreLog,
+  const shellScript = `gunzip -c "$DUMP_FILE" | psql -v ON_ERROR_STOP=1 "$DATABASE_URL" >"$RESTORE_LOG" 2>&1`;
+
+  try {
+    await execFileAsync(
+      "/bin/sh",
+      ["-lc", shellScript],
+      {
+        env: {
+          ...process.env,
+          DATABASE_URL: config.databaseUrl,
+          DUMP_FILE: config.dumpFile,
+          RESTORE_LOG: config.restoreLog,
+        },
       },
-    },
-  );
+    );
+  } catch (error) {
+    const restoreLog = await fs.readFile(config.restoreLog, "utf8").catch(() => "");
+    const restoreSummary = restoreLog.split(/\r?\n/).filter(Boolean).slice(-20).join("\n");
+    throw new Error(
+      [
+        "[bootstrap-db] restore falhou",
+        restoreSummary && "Trecho final do restore.log:",
+        restoreSummary,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+  }
 }
 
 export async function bootstrapDatabase() {
