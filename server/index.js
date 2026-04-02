@@ -6,6 +6,7 @@ import multer from "multer";
 import { fileURLToPath } from "node:url";
 
 import { config } from "./lib/config.js";
+import { bootstrapDatabase } from "./lib/bootstrap-db.js";
 import { callRpc, executeQuery, getMetadata } from "./lib/database.js";
 import { functionHandlers } from "./functions/index.js";
 import { migrateLegacyAssets } from "./lib/legacy-assets.js";
@@ -179,6 +180,8 @@ if (
     return res.sendFile(path.join(config.distDir, "index.html"));
   });
 }
+
+await bootstrapDatabase();
 
 app.listen(config.port, config.host, () => {
   console.log(`[server] running on ${config.host}:${config.port}`);

@@ -31,6 +31,20 @@ function readEnvValue(...keys) {
   return "";
 }
 
+function readBooleanEnv(key, defaultValue = false) {
+  const rawValue = process.env[key];
+  if (typeof rawValue !== "string") {
+    return defaultValue;
+  }
+
+  const normalized = rawValue.trim().toLowerCase();
+  if (!normalized) {
+    return defaultValue;
+  }
+
+  return ["1", "true", "yes", "on"].includes(normalized);
+}
+
 export const config = {
   nodeEnv: process.env.NODE_ENV || "development",
   host: readEnvValue("HOST") || "0.0.0.0",
@@ -45,6 +59,15 @@ export const config = {
       "https://fcihtnwznstlywynkycx.supabase.co").replace(/\/+$/, ""),
   storageRoot: process.env.STORAGE_ROOT || getDefaultDataPath("storage"),
   uploadsRoot: process.env.UPLOADS_ROOT || getDefaultDataPath("uploads"),
+  dumpFile:
+    process.env.DUMP_FILE ||
+    path.join(projectRoot, "Banco de dados", "db_cluster-11-02-2026@14-28-52.backup (1).gz"),
+  restoreLog:
+    process.env.RESTORE_LOG ||
+    (projectRoot === "/app"
+      ? path.join("/app", "data", "restore.log")
+      : path.join(projectRoot, "docker-data", "restore.log")),
+  autoRestoreDatabaseDump: readBooleanEnv("AUTO_RESTORE_DATABASE_DUMP", projectRoot === "/app"),
   publicDir: path.join(projectRoot, "public"),
   distDir: path.join(projectRoot, "dist"),
   projectRoot,
